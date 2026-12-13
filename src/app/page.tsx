@@ -1,4 +1,5 @@
 import { createNote, deleteNote, getNotes, updateNote } from "./actions";
+import { NOTE_CATEGORIES } from "@/lib/categories";
 
 export default async function HomePage() {
   const notes = await getNotes();
@@ -24,6 +25,17 @@ export default async function HomePage() {
           required
           className="w-full border p-2 rounded text-sm"
         />
+        <select
+          name="category"
+          defaultValue="Umum"
+          className="w-full border p-2 rounded text-sm"
+        >
+          {NOTE_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
         <button
           type="submit"
           className="bg-black text-white px-4 py-2 rounded text-sm"
@@ -42,6 +54,10 @@ export default async function HomePage() {
         ) : (
           notes.map((note) => (
             <div key={note.id} className="border p-4 rounded space-y-2">
+              <span className="inline-block text-xs border rounded px-2 py-0.5 bg-gray-100">
+                {note.category}
+              </span>
+
               {/* FORMULIR UPDATE (UBAH CATATAN) */}
               <form action={updateNote} className="space-y-2">
                 <input type="hidden" name="id" value={note.id} />

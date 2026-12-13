@@ -1,6 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { NOTE_CATEGORIES } from "@/lib/categories";
 import { revalidatePath } from "next/cache";
 
 // 1. READ: Mengambil seluruh catatan diurutkan dari yang terbaru
@@ -10,15 +11,17 @@ export async function getNotes() {
   });
 }
 
-// 2. CREATE: Menyimpan catatan baru ke tabel Note
+// 2. CREATE: Menyimpan catatan baru ke tabel Note (sudah dengan kategori)
 export async function createNote(formData: FormData) {
   const title = String(formData.get("title") || "").trim();
   const content = String(formData.get("content") || "").trim();
+  const rawCategory = String(formData.get("category") || "Umum");
+  const category = NOTE_CATEGORIES.includes(rawCategory) ? rawCategory : "Umum";
 
   if (!title || !content) return;
 
   await prisma.note.create({
-    data: { title, content },
+    data: { title, content, category },
   });
 
   revalidatePath("/");
